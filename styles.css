@@ -38,6 +38,8 @@
 }
 
 .accuracy-section{padding-bottom:4rem}
+.accuracy-ranking+.accuracy-ranking{border-top:1px solid var(--line);margin-top:3.5rem;padding-top:3.5rem}
+.accuracy-intro{color:var(--muted);font-size:.9rem;line-height:1.5;margin-top:.8rem}
 .accuracy-chart-header{display:flex;align-items:end;justify-content:space-between;gap:1rem}
 .accuracy-chart-header h3{font-family:var(--serif);font-size:1.7rem;font-weight:400;margin-top:.5rem}
 .accuracy-chart-header>span{font-size:.875rem;color:var(--muted)}

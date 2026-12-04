@@ -49,38 +49,44 @@
     }, plotConfig);
   }
 
-  function drawAccuracyRanking() {
+  function drawAccuracyRanking(accuracyModel) {
     const baselineError = row => Math.abs(row.baseline_margin - row.actual_margin);
     const regressionError = row => Math.abs(row.predicted_margin - row.actual_margin);
-    const qualifying = data.test.filter(row => baselineError(row) <= 5)
-      .sort((a, b) => baselineError(a) - baselineError(b) || a.state.localeCompare(b.state));
+    const rankError = accuracyModel === 'baseline' ? baselineError : regressionError;
+    const rankingName = accuracyModel === 'baseline' ? 'baseline' : 'simple regression';
+    const field = accuracyModel === 'baseline' ? 'baseline_margin' : 'predicted_margin';
+    const label = accuracyModel === 'baseline' ? 'Baseline prediction' : 'Simple regression prediction';
+    const predictionColor = accuracyModel === 'baseline' ? colors.baseline : colors.simple;
+    const qualifying = data.test.filter(row => rankError(row) <= 5)
+      .sort((a, b) => rankError(a) - rankError(b) || a.state.localeCompare(b.state));
     const top = qualifying.slice(0, 10);
     const names = top.map(row => titleCase(row.state));
-    const trace = (label, color, error) => ({
-      name: label, type: 'bar', orientation: 'h', x: top.map(error), y: names,
-      marker: { color }, text: top.map(row => error(row).toFixed(2)), textposition: 'outside',
-      textfont: { size: 12, color: colors.ink }, cliponaxis: false,
-      hovertemplate: `${label}<br>%{y}: %{x:.2f} points error<extra></extra>`
+    const trace = (label, color, symbol, offset, field) => ({
+      name: label, type: 'scatter', mode: 'markers', x: top.map(row => row[field]),
+      y: top.map((row, index) => index + offset), customdata: names,
+      marker: { color, symbol, size: 13, line: { color: '#fff', width: 1 } },
+      hovertemplate: `${label}<br>%{customdata}: %{x:+.2f} points<extra></extra>`
     });
-    Plotly.react('accuracy-chart', [
-      trace('Baseline error', colors.baseline, baselineError),
-      trace('Regression error', colors.simple, regressionError)
+    const bound = Math.max(5, ...top.flatMap(row => [Math.abs(row.actual_margin), Math.abs(row[field])])) + 5;
+    Plotly.react(`accuracy-chart-${accuracyModel}`, [
+      trace('Actual margin', colors.actual, 'circle', 0, 'actual_margin'),
+      trace(label, predictionColor, 'diamond', 0.22, field)
     ], {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-      font: { family: fontFamily, color: '#61738a', size: 13 }, barmode: 'group', bargap: .28,
+      font: { family: fontFamily, color: '#61738a', size: 13 },
       margin: { l: 130, r: 55, t: 15, b: 72 },
       legend: { orientation: 'h', x: 0, y: -0.14 },
-      xaxis: { range: [0, Math.max(5, ...top.map(regressionError)) + 1.5], title: { text: 'Error (percentage points)' }, gridcolor: colors.grid, zeroline: true, fixedrange: true },
-      yaxis: { categoryorder: 'array', categoryarray: names, autorange: 'reversed', showgrid: false, automargin: true, fixedrange: true },
+      xaxis: { range: [-bound, bound], title: { text: 'Margin (percentage points)' }, gridcolor: colors.grid, zeroline: true, zerolinecolor: '#9aabba', fixedrange: true },
+      yaxis: { range: [top.length - 0.35, -0.65], tickvals: names.map((name, index) => index), ticktext: names, showgrid: true, gridcolor: colors.grid, automargin: true, fixedrange: true },
       hoverlabel: { bgcolor: '#fff', font: { color: colors.ink } }
     }, plotConfig);
-    text('accuracy-summary', `Error is the distance between a prediction and the actual margin. ${qualifying.length} states had baseline errors of 5 points or less. The chart shows the 10 smallest; their regression errors can exceed 5 points.`);
-    const tbody = document.getElementById('accuracy-rows');
+    text(`accuracy-summary-${accuracyModel}`, `Error is the distance between the prediction and actual margin. ${qualifying.length} states had ${rankingName} errors of 5 points or less. The chart shows the 10 smallest.`);
+    const tbody = document.getElementById(`accuracy-rows-${accuracyModel}`);
     tbody.replaceChildren();
     for (const [index, row] of top.entries()) {
       const tr = document.createElement('tr');
-      const labels = ['Rank · State', 'Actual margin', 'Baseline prediction', 'Baseline error', 'Regression prediction', 'Regression error'];
-      const values = [`${index + 1}. ${titleCase(row.state)}`, signed(row.actual_margin), signed(row.baseline_margin), baselineError(row).toFixed(2), signed(row.predicted_margin), regressionError(row).toFixed(2)];
+      const labels = ['Rank · State', 'Actual margin', 'Predicted margin', 'Absolute error'];
+      const values = [`${index + 1}. ${titleCase(row.state)}`, signed(row.actual_margin), signed(row[field]), rankError(row).toFixed(2)];
       for (const [i, value] of values.entries()) {
         const td = document.createElement('td');
         td.setAttribute('data-label', labels[i]);
@@ -279,7 +285,8 @@
       text('story-simple', Number(data.metrics.test_mae).toFixed(2));
       text('story-baseline', Number(data.metrics.test_baseline_mae).toFixed(2));
       drawOverview();
-      drawAccuracyRanking();
+      drawAccuracyRanking('baseline');
+      drawAccuracyRanking('regression');
       update();
     } catch (error) {
       console.error(error);

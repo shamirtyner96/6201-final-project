@@ -46,11 +46,21 @@
     </div></section>
 
     <section id="top-accuracy" class="page-width section-space accuracy-section" aria-labelledby="accuracy-title">
-      <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> 2024 FINAL TEST</p><h2 id="accuracy-title">Where was the baseline <em>closest?</em></h2></div><p>The 10 states with the smallest baseline errors, among those within 5 percentage points of the actual 2024 margin. The baseline repeats each state's 2020 margin.</p></div>
-      <div class="accuracy-chart-header"><div><p class="micro-label">TOP 10 · RANKED BY BASELINE ERROR</p><h3>Baseline and regression errors</h3></div><span>Lower is better · percentage points</span></div>
-      <div id="accuracy-chart" class="accuracy-chart" role="img" aria-label="Baseline and regression prediction errors for the ten states with the smallest baseline errors in 2024"></div>
-      <p class="chart-footnote" id="accuracy-summary">Each error is the distance between a prediction and the actual margin. States are chosen by baseline error; a regression error can exceed 5 points.</p>
-      <div class="table-wrap"><table class="prediction-table accuracy-table"><caption>2024 actual margins, predictions, and errors for the top 10 baseline results</caption><thead><tr><th scope="col">RANK · STATE</th><th scope="col">ACTUAL MARGIN</th><th scope="col">BASELINE PREDICTION</th><th scope="col">BASELINE ERROR</th><th scope="col">REGRESSION PREDICTION</th><th scope="col">REGRESSION ERROR</th></tr></thead><tbody id="accuracy-rows"></tbody></table></div>
+      <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> 2024 RETROSPECTIVE TEST</p><h2 id="accuracy-title">Where were predictions <em>closest?</em></h2></div><p>Each ranking shows the 10 states with the smallest errors for that approach, among predictions within 5 percentage points of the actual 2024 margin.</p></div>
+      <article class="accuracy-ranking" aria-labelledby="accuracy-baseline-title">
+        <div class="accuracy-chart-header"><div><p class="micro-label">TOP 10 · BASELINE</p><h3 id="accuracy-baseline-title">Baseline prediction vs. actual</h3></div><span>Below zero: Republican lead · Above zero: Democratic lead</span></div>
+        <p class="accuracy-intro">The baseline repeats each state's 2020 margin. Points show actual and predicted 2024 margins.</p>
+        <div id="accuracy-chart-baseline" class="accuracy-chart" role="img" aria-label="Actual margins and baseline predictions in the ten states with the smallest 2024 baseline errors. Values and errors appear in the table below."></div>
+        <p class="chart-footnote" id="accuracy-summary-baseline">Error is the distance between the prediction and actual margin.</p>
+        <div class="table-wrap"><table class="prediction-table accuracy-table"><caption>2024 actual margins, baseline predictions, and errors for the top 10 baseline results</caption><thead><tr><th scope="col">RANK · STATE</th><th scope="col">ACTUAL MARGIN</th><th scope="col">BASELINE PREDICTION</th><th scope="col">ABSOLUTE ERROR</th></tr></thead><tbody id="accuracy-rows-baseline"></tbody></table></div>
+      </article>
+      <article class="accuracy-ranking" aria-labelledby="accuracy-regression-title">
+        <div class="accuracy-chart-header"><div><p class="micro-label">TOP 10 · SIMPLE REGRESSION</p><h3 id="accuracy-regression-title">Regression prediction vs. actual</h3></div><span>Below zero: Republican lead · Above zero: Democratic lead</span></div>
+        <p class="accuracy-intro">The selected regression uses the previous election's margin. Points show actual and predicted 2024 margins.</p>
+        <div id="accuracy-chart-regression" class="accuracy-chart" role="img" aria-label="Actual margins and regression predictions in the ten states with the smallest 2024 regression errors. Values and errors appear in the table below."></div>
+        <p class="chart-footnote" id="accuracy-summary-regression">Error is the distance between the prediction and actual margin.</p>
+        <div class="table-wrap"><table class="prediction-table accuracy-table"><caption>2024 actual margins, regression predictions, and errors for the top 10 regression results</caption><thead><tr><th scope="col">RANK · STATE</th><th scope="col">ACTUAL MARGIN</th><th scope="col">REGRESSION PREDICTION</th><th scope="col">ABSOLUTE ERROR</th></tr></thead><tbody id="accuracy-rows-regression"></tbody></table></div>
+      </article>
       <p class="small-note">Margins and errors are in percentage points. Positive margins favor Democrats; negative margins favor Republicans. Ranking and errors use unrounded values.</p>
     </section>
 
