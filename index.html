@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b30">
+  <meta name="description" content="Explore state presidential margins and compare election prediction models using MIT Election Lab data.">
+  <title>Swing or Shift? | An election data exploration</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./plotly.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Swing or Shift home"><span class="brand-mark" aria-hidden="true">S<span>/</span>S</span><span>Swing or Shift<span class="brand-question">?</span><small>Election analysis</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation"><a href="#explore">Explore the states</a><a href="#models">Compare models</a><a href="#method">Method</a></nav>
+    <span class="header-detail">CSCI 6201 <span>•</span> FINAL PROJECT</span>
+  </header>
+
+  <main id="top">
+    <section class="hero page-width" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> AN INTERACTIVE ELECTION STUDY</p>
+        <h1 id="hero-title">Do states swing,<br><em>or shift?</em></h1>
+        <p class="hero-deck">Past election results tell a story. Can they also help predict what comes next?</p>
+        <p class="hero-description">Explore presidential margins across the 50 states, then see how two regression models compare with a simple prediction: the last result repeats.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#explore">Explore the data</a><a class="button button-text" href="#method">How this works</a></div>
+        <div class="hero-facts" aria-label="Study coverage"><div><strong>50</strong><span>states</span></div><div><strong>13</strong><span>elections</span></div><div><strong>1976–24</strong><span>years covered</span></div></div>
+      </div>
+      <div class="hero-figure">
+        <div class="figure-top"><div><p class="figure-kicker">THE CLOSEST STATES</p><h2>2024, in the balance</h2></div><span class="figure-year">2024</span></div>
+        <p class="figure-description">The eight states with a two-party margin within five points.</p>
+        <div id="overview-chart" class="overview-chart" role="img" aria-label="2024 Democratic two-party margins in the eight competitive states"></div>
+        <div class="party-key"><span><i class="key-dot red"></i> Republican lead</span><span><i class="key-dot blue"></i> Democratic lead</span></div>
+        <div class="figure-caption"><span>Margin in percentage points</span><span>Source: MIT Election Lab</span></div>
+      </div>
+    </section>
+
+    <div class="ticker"><div class="page-width ticker-inner"><span>1976–2024</span><span>50 STATES</span><span>650 STATE-ELECTION RESULTS</span><span>ONE QUESTION</span></div></div>
+
+    <section id="explore" class="explore page-width section-space" aria-labelledby="explore-title">
+      <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> FOLLOW THE MARGINS</p><h2 id="explore-title">A closer look at <em>one state</em></h2></div><p>Every state has a different story. Choose one to see its election history and compare the predictions with what happened.</p></div>
+      <div class="control-bar">
+        <div class="select-control"><label for="state-select">STATE</label><div class="select-wrap"><select id="state-select" aria-label="Choose a state" disabled><option>Loading states…</option></select></div></div>
+        <fieldset class="period-control"><legend>COMPARE AN ELECTION</legend><div class="segmented"><button type="button" data-year="2020" aria-pressed="false">2020 <span>Validation</span></button><button type="button" data-year="2024" class="active" aria-pressed="true">2024 <span>Final test</span></button></div></fieldset>
+        <div class="control-note"><strong>Explore the results</strong><span>Selections update both charts below.</span></div>
+      </div>
+      <div class="history-head"><div><p class="micro-label">ELECTION HISTORY</p><h3><span id="history-state">Pennsylvania</span> over time</h3></div><div class="legend-inline"><span><i class="line-key"></i> Two-party Democratic margin</span><span class="zero-caption">Above zero: D lead · Below zero: R lead</span></div></div>
+      <div id="history-chart" class="history-chart" role="img" aria-label="State presidential two-party margins from 1976 to 2024"></div>
+      <p class="chart-footnote">The shaded marker identifies the election selected for comparison. Each dot represents an election.</p>
+      <details class="history-data"><summary>View the election data for this state</summary><div class="table-wrap"><table class="history-table"><caption>Election history for the selected state</caption><thead><tr><th scope="col">YEAR</th><th scope="col">DEMOCRATIC VOTES</th><th scope="col">REPUBLICAN VOTES</th><th scope="col">MARGIN</th></tr></thead><tbody id="history-rows"></tbody></table></div></details>
+
+      <div class="prediction-heading"><div><p class="micro-label">THE PREDICTION, UNPACKED</p><h3><span id="compare-state">Pennsylvania</span> <span id="compare-year">2024</span></h3></div><p id="compare-context">Using information from prior elections.</p></div>
+      <div class="comparison-grid">
+        <div class="comparison-plot"><div id="comparison-chart" class="comparison-chart" role="img" aria-label="Model predictions compared with actual Democratic margin"></div><div class="chart-footnote">A positive margin favors Democrats; a negative margin favors Republicans.</div></div>
+        <div class="prediction-explainer"><p class="micro-label">BEFORE THIS ELECTION</p><div class="input-stat"><span>Previous margin <small id="previous-year-label">2020</small></span><strong id="previous-margin">—</strong></div><div class="input-stat"><span>Previous swing <small id="swing-year-label">2016 to 2020</small></span><strong id="previous-swing">—</strong></div><p id="swing-explanation" class="explainer-text"></p><div class="rule"></div><p class="micro-label">WHAT HAPPENED</p><strong class="actual-value" id="actual-margin">—</strong><p id="actual-explanation" class="explainer-text"></p></div>
+      </div>
+      <div class="table-wrap"><table><caption>Predictions and errors for the selected state and election</caption><thead><tr><th scope="col">APPROACH</th><th scope="col">PREDICTED MARGIN</th><th scope="col">ACTUAL MARGIN</th><th scope="col">ABSOLUTE ERROR</th></tr></thead><tbody id="prediction-rows"></tbody></table></div>
+      <p class="small-note" id="table-note">Error is the distance between the prediction and actual result, in percentage points.</p>
+    </section>
+
+    <section id="models" class="models-section section-space" aria-labelledby="models-title"><div class="page-width">
+      <div class="section-heading light"><div><p class="eyebrow"><span class="eyebrow-line"></span> BEYOND ONE STATE</p><h2 id="models-title">Did the model <em>beat the baseline?</em></h2></div><p>A useful prediction should improve on a simple alternative. Here, that alternative is assuming the last margin repeats.</p></div>
+      <div class="models-grid"><div class="model-chart-block"><div class="model-chart-header"><div><p class="micro-label light-label" id="metrics-kicker">2024 FINAL TEST</p><h3>Average error across 50 states</h3></div><span class="lower-tag">LOWER IS BETTER</span></div><div id="metrics-chart" class="metrics-chart" role="img" aria-label="Average absolute prediction errors by model"></div><p class="chart-footnote light-note">Mean absolute error, in percentage points. The election selector above changes this comparison.</p></div>
+      <div class="model-story"><p class="quote-mark" aria-hidden="true">“</p><h3>Winning in validation doesn’t guarantee a better test result.</h3><p>The simple regression had the lowest error in 2020, so it was selected. In the 2024 final test, the baseline had a lower average error.</p><div class="metric-line"><div><strong id="story-simple">5.27</strong><span>simple regression<br>2024 MAE</span></div><div><strong id="story-baseline">4.42</strong><span>baseline<br>2024 MAE</span></div></div></div></div>
+    </div></section>
+
+    <section class="method page-width section-space" id="method" aria-labelledby="method-title"><div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> UNDER THE HOOD</p><h2 id="method-title">What the numbers <em>mean</em></h2></div><p>A transparent look at the definitions, decisions, and limits behind the analysis.</p></div>
+      <div class="method-grid"><article><span class="method-icon" aria-hidden="true">±</span><h3>One margin</h3><p>For each state and election, the margin is 100 × (Democratic votes − Republican votes) ÷ their combined votes. Other candidates are outside this two-party measure.</p></article><article><span class="method-icon" aria-hidden="true">↗</span><h3>Three approaches</h3><p>The baseline repeats the previous margin. Simple regression learns from that margin; multiple regression also uses the previous swing.</p></article><article><span class="method-icon" aria-hidden="true">⏱</span><h3>A test in time</h3><p>Models trained on 1984–2016 were compared on 2020. The selected approach was retrained through 2020, then evaluated on 2024.</p></article></div>
+      <div class="limitations"><div><p class="micro-label">READ THE RESULTS WITH CARE</p><h3>Patterns are not promises.</h3></div><p>These are retrospective results, not a forecast. One validation and one test election cannot establish future performance. Candidate names are matched across ballot lines, and write-in rows are excluded. D.C. is outside the 50-state scope.</p></div>
+    </section>
+  </main>
+  <footer><div class="page-width footer-inner"><div><a class="footer-brand" href="#top">Swing or Shift?</a><p>Presidential election analysis · Shamir Tyner · CSCI 6201</p></div><div class="footer-source"><span>DATA SOURCE</span><a href="https://doi.org/10.7910/DVN/42MVDX" target="_blank" rel="noopener noreferrer">MIT Election Data and Science Lab</a><small>Statewide returns, 1976–2024</small></div></div></footer>
+  <div id="load-error" role="alert" hidden>Sorry, the election data could not be loaded. Please reload the page.</div>
+</body>
+</html>
