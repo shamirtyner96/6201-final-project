@@ -49,6 +49,48 @@
     }, plotConfig);
   }
 
+  function drawAccuracyRanking() {
+    const baselineError = row => Math.abs(row.baseline_margin - row.actual_margin);
+    const regressionError = row => Math.abs(row.predicted_margin - row.actual_margin);
+    const qualifying = data.test.filter(row => baselineError(row) <= 5)
+      .sort((a, b) => baselineError(a) - baselineError(b) || a.state.localeCompare(b.state));
+    const top = qualifying.slice(0, 10);
+    const names = top.map(row => titleCase(row.state));
+    const trace = (label, color, error) => ({
+      name: label, type: 'bar', orientation: 'h', x: top.map(error), y: names,
+      marker: { color }, text: top.map(row => error(row).toFixed(2)), textposition: 'outside',
+      textfont: { size: 12, color: colors.ink }, cliponaxis: false,
+      hovertemplate: `${label}<br>%{y}: %{x:.2f} points error<extra></extra>`
+    });
+    Plotly.react('accuracy-chart', [
+      trace('Baseline error', colors.baseline, baselineError),
+      trace('Regression error', colors.simple, regressionError)
+    ], {
+      paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+      font: { family: fontFamily, color: '#61738a', size: 13 }, barmode: 'group', bargap: .28,
+      margin: { l: 130, r: 55, t: 15, b: 72 },
+      legend: { orientation: 'h', x: 0, y: -0.14 },
+      xaxis: { range: [0, Math.max(5, ...top.map(regressionError)) + 1.5], title: { text: 'Error (percentage points)' }, gridcolor: colors.grid, zeroline: true, fixedrange: true },
+      yaxis: { categoryorder: 'array', categoryarray: names, autorange: 'reversed', showgrid: false, automargin: true, fixedrange: true },
+      hoverlabel: { bgcolor: '#fff', font: { color: colors.ink } }
+    }, plotConfig);
+    text('accuracy-summary', `Error is the distance between a prediction and the actual margin. ${qualifying.length} states had baseline errors of 5 points or less. The chart shows the 10 smallest; their regression errors can exceed 5 points.`);
+    const tbody = document.getElementById('accuracy-rows');
+    tbody.replaceChildren();
+    for (const [index, row] of top.entries()) {
+      const tr = document.createElement('tr');
+      const labels = ['Rank · State', 'Actual margin', 'Baseline prediction', 'Baseline error', 'Regression prediction', 'Regression error'];
+      const values = [`${index + 1}. ${titleCase(row.state)}`, signed(row.actual_margin), signed(row.baseline_margin), baselineError(row).toFixed(2), signed(row.predicted_margin), regressionError(row).toFixed(2)];
+      for (const [i, value] of values.entries()) {
+        const td = document.createElement('td');
+        td.setAttribute('data-label', labels[i]);
+        td.textContent = value;
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+  }
+
   function drawHistory(stateRows, target, predictions) {
     const stateName = titleCase(selectedState);
     const years = stateRows.map(row => row.year);
@@ -237,6 +279,7 @@
       text('story-simple', Number(data.metrics.test_mae).toFixed(2));
       text('story-baseline', Number(data.metrics.test_baseline_mae).toFixed(2));
       drawOverview();
+      drawAccuracyRanking();
       update();
     } catch (error) {
       console.error(error);

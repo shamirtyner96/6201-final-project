@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="Swing or Shift home"><span class="brand-mark" aria-hidden="true">S<span>/</span>S</span><span>Swing or Shift<span class="brand-question">?</span><small>Election analysis</small></span></a>
-    <nav class="site-nav" aria-label="Main navigation"><a href="#models">Model results</a><a href="#explore">Explore a state</a><a href="#method">Method</a></nav>
+    <nav class="site-nav" aria-label="Main navigation"><a href="#models">Model results</a><a href="#top-accuracy">Top 10</a><a href="#explore">Explore a state</a><a href="#method">Method</a></nav>
     <span class="header-detail">CSCI 6201 <span>•</span> FINAL PROJECT</span>
   </header>
 
@@ -44,6 +44,15 @@
       <div class="models-grid"><div class="model-chart-block"><div class="model-chart-header"><div><p class="micro-label light-label" id="metrics-kicker">2024 FINAL TEST</p><h3>Average error across 50 states</h3></div><span class="lower-tag">LOWER IS BETTER</span></div><div id="metrics-chart" class="metrics-chart" role="img" aria-label="Average absolute prediction errors by model"></div><p class="chart-footnote light-note">Mean absolute error, in percentage points. The election selector below changes this comparison.</p></div>
       <div class="model-story"><p class="micro-label light-label">2024 FINAL TEST SUMMARY</p><p class="quote-mark" aria-hidden="true">“</p><h3>Winning in validation doesn’t guarantee a better test result.</h3><p>The simple regression had the lowest error in 2020, so it was selected. In the 2024 final test, the baseline had a lower average error.</p><div class="metric-line"><div><strong id="story-simple">5.27</strong><span>simple regression<br>2024 MAE</span></div><div><strong id="story-baseline">4.42</strong><span>baseline<br>2024 MAE</span></div></div></div></div>
     </div></section>
+
+    <section id="top-accuracy" class="page-width section-space accuracy-section" aria-labelledby="accuracy-title">
+      <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> 2024 FINAL TEST</p><h2 id="accuracy-title">Where was the baseline <em>closest?</em></h2></div><p>The 10 states with the smallest baseline errors, among those within 5 percentage points of the actual 2024 margin. The baseline repeats each state's 2020 margin.</p></div>
+      <div class="accuracy-chart-header"><div><p class="micro-label">TOP 10 · RANKED BY BASELINE ERROR</p><h3>Baseline and regression errors</h3></div><span>Lower is better · percentage points</span></div>
+      <div id="accuracy-chart" class="accuracy-chart" role="img" aria-label="Baseline and regression prediction errors for the ten states with the smallest baseline errors in 2024"></div>
+      <p class="chart-footnote" id="accuracy-summary">Each error is the distance between a prediction and the actual margin. States are chosen by baseline error; a regression error can exceed 5 points.</p>
+      <div class="table-wrap"><table class="prediction-table accuracy-table"><caption>2024 actual margins, predictions, and errors for the top 10 baseline results</caption><thead><tr><th scope="col">RANK · STATE</th><th scope="col">ACTUAL MARGIN</th><th scope="col">BASELINE PREDICTION</th><th scope="col">BASELINE ERROR</th><th scope="col">REGRESSION PREDICTION</th><th scope="col">REGRESSION ERROR</th></tr></thead><tbody id="accuracy-rows"></tbody></table></div>
+      <p class="small-note">Margins and errors are in percentage points. Positive margins favor Democrats; negative margins favor Republicans. Ranking and errors use unrounded values.</p>
+    </section>
 
 
     <section id="explore" class="explore page-width section-space" aria-labelledby="explore-title">

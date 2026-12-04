@@ -36,3 +36,15 @@
   .prediction-table td:before{content:attr(data-label);color:#617185;font-size:.82rem;font-weight:500;text-align:left}
   .prediction-table td:first-child{justify-content:flex-end;flex-wrap:wrap}.prediction-table td:first-child:before{margin-right:auto}
 }
+
+.accuracy-section{padding-bottom:4rem}
+.accuracy-chart-header{display:flex;align-items:end;justify-content:space-between;gap:1rem}
+.accuracy-chart-header h3{font-family:var(--serif);font-size:1.7rem;font-weight:400;margin-top:.5rem}
+.accuracy-chart-header>span{font-size:.875rem;color:var(--muted)}
+.accuracy-chart{height:520px;width:100%;margin-top:1rem}
+.accuracy-table th,.accuracy-table td{padding-inline:.55rem}
+@media(max-width:740px){
+  .accuracy-section{padding-bottom:1rem}
+  .accuracy-chart-header{align-items:start;flex-direction:column;gap:.5rem}
+  .accuracy-chart{height:540px}
+}
