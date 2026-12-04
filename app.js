@@ -3,7 +3,7 @@
 
   const stateSelect = document.getElementById('state-select');
   const yearButtons = [...document.querySelectorAll('[data-year]')];
-  const colors = { ink: '#14243c', muted: '#718197', grid: '#e4eaf1', red: '#bb4d50', blue: '#3264a9', baseline: '#9aaabd', simple: '#3264a9', multiple: '#8a71b9', actual: '#14243c' };
+  const colors = { ink: '#14243c', muted: '#718197', grid: '#e4eaf1', red: '#bb4d50', blue: '#3264a9', baseline: '#a45b22', simple: '#7441a6', multiple: '#137b70', actual: '#14243c' };
   const plotConfig = { responsive: true, displayModeBar: false, displaylogo: false };
   const fontFamily = 'Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
   let data;
@@ -49,12 +49,18 @@
     }, plotConfig);
   }
 
-  function drawHistory(stateRows, target) {
+  function drawHistory(stateRows, target, predictions) {
     const stateName = titleCase(selectedState);
     const years = stateRows.map(row => row.year);
     const margins = stateRows.map(row => row.margin);
-    const bound = Math.max(5, ...margins.map(value => Math.abs(value))) + 5;
+    const bound = Math.max(5, ...margins.map(value => Math.abs(value)), ...predictions.map(item => Math.abs(item.value))) + 5;
     const selected = stateRows.find(row => row.year === target);
+    const predictionTraces = predictions.map((prediction, index) => ({
+      type: 'scatter', mode: 'markers', x: [target + 0.38 + index * 0.38], y: [prediction.value],
+      marker: { color: prediction.color, symbol: ['x', 'diamond', 'triangle-up'][index], size: 14, line: { color: '#fff', width: 1 } },
+      hovertemplate: `${target} ${prediction.label} prediction<br>Predicted margin: %{y:+.2f} points<extra></extra>`,
+      showlegend: false
+    }));
     Plotly.react('history-chart', [{
       type: 'scatter', mode: 'lines+markers', x: years, y: margins,
       customdata: stateRows.map(row => [row.dem_votes, row.rep_votes]),
@@ -64,12 +70,12 @@
     }, {
       type: 'scatter', mode: 'markers', x: [target], y: [selected.margin],
       marker: { color: '#fff', size: 13, line: { color: colors.blue, width: 3 } },
-      hovertemplate: `${target}: %{y:+.2f} points<extra></extra>`, showlegend: false
-    }], {
+      hovertemplate: `${target} actual margin: %{y:+.2f} points<extra></extra>`, showlegend: false
+    }, ...predictionTraces], {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
       font: { family: fontFamily, color: colors.muted, size: 14 },
       margin: { l: 52, r: 24, t: 12, b: 48 }, showlegend: false, hovermode: 'closest',
-      xaxis: { range: [1974.5, 2025.5], tickvals: [1976, 1984, 1992, 2000, 2008, 2016, 2024], tickformat: 'd', showgrid: false, zeroline: false, fixedrange: true },
+      xaxis: { range: [1974.5, 2026.0], tickvals: [1976, 1984, 1992, 2000, 2008, 2016, 2024], tickformat: 'd', showgrid: false, zeroline: false, fixedrange: true },
       yaxis: { range: [-bound, bound], ticksuffix: '', gridcolor: colors.grid, zeroline: true, zerolinewidth: 1.5, zerolinecolor: '#9aabba', fixedrange: true },
       shapes: [{ type: 'line', x0: target, x1: target, y0: -bound, y1: bound, line: { color: '#a8b8c9', width: 1, dash: 'dot' }, layer: 'below' }],
       hoverlabel: { bgcolor: '#fff', font: { color: colors.ink } }
@@ -109,14 +115,18 @@
     for (const prediction of predictions) {
       const tr = document.createElement('tr');
       const approach = document.createElement('td');
+      approach.setAttribute('data-label', 'Approach');
       const dot = document.createElement('span');
       dot.className = 'model-dot';
       dot.style.background = prediction.color;
       dot.setAttribute('aria-hidden', 'true');
       approach.append(dot, document.createTextNode(prediction.label));
       tr.append(approach);
-      for (const value of [signed(prediction.value), signed(row.actual_margin), Math.abs(prediction.value - row.actual_margin).toFixed(2)]) {
+      const values = [signed(prediction.value), signed(row.actual_margin), Math.abs(prediction.value - row.actual_margin).toFixed(2)];
+      const labels = ['Predicted margin', 'Actual margin', 'Absolute error'];
+      for (const [index, value] of values.entries()) {
         const td = document.createElement('td');
+        td.setAttribute('data-label', labels[index]);
         td.textContent = value;
         tr.append(td);
       }
@@ -187,10 +197,11 @@
     text('table-note', selectedYear === 2020
       ? 'Absolute error is the distance between prediction and actual result, in percentage points. Displayed values are rounded; errors use unrounded values. The lowest 2020 average error selected the model.'
       : 'Absolute error is the distance between prediction and actual result, in percentage points. Displayed values are rounded; errors use unrounded values. Multiple regression was not selected for the final 2024 test.');
-    document.getElementById('history-chart').setAttribute('aria-label', `${stateName} Democratic two-party margins from 1976 to 2024, with ${selectedYear} highlighted`);
+    document.getElementById('history-chart').setAttribute('aria-label', `${stateName} actual Democratic two-party margins from 1976 to 2024 and ${selectedYear} prediction markers for ${predictions.map(item => item.label).join(', ')}. Prediction values and errors appear in the table above.`);
+    document.getElementById('multiple-key').hidden = selectedYear !== 2020;
     document.getElementById('comparison-chart').setAttribute('aria-label', `${stateName} ${selectedYear} baseline and regression predictions compared with the actual Democratic margin`);
     document.getElementById('metrics-chart').setAttribute('aria-label', `${selectedYear} average absolute prediction errors across 50 states`);
-    drawHistory(rows, selectedYear);
+    drawHistory(rows, selectedYear, predictions);
     updateHistoryTable(rows);
     drawComparison(row, selectedYear, predictions);
     drawPredictionTable(row, predictions);
