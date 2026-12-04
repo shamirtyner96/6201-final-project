@@ -1,9 +1,10 @@
-﻿Dataset information
+Dataset information
 
-Name: County Presidential Election Returns, 2000–2024
-Source: MIT Election Data + Science Lab, Harvard Dataverse
-Access: https://doi.org/10.7910/DVN/VOQCHQ
+Name: U.S. President Statewide Returns, 1976–2024
+Source: MIT Election Data and Science Lab, Harvard Dataverse
+Access: https://doi.org/10.7910/DVN/42MVDX
+Local file: Lab2/1976-2024-president.csv
 
-Description: Presidential election vote totals reported by county or county-equivalent, election year, candidate, party, and voting mode.
+Description: State-level presidential election results by candidate and ballot line. The project analyzes the 50 states and excludes Washington, D.C. The source CSV is not modified.
 
-Version used: The repository contains the original CSV. The analysis uses only Democratic and Republican records marked TOTAL and adds their votes by state and year. It does not alter the original data. Missing TOTAL records may result in unavailable or partial state margins.
+Processing: For each state, year, and major party, identify the highest-vote named candidate on a major-party line. Sum non-write-in rows with that same candidate name, including additional ballot lines. Compute the two-party Democratic margin from the two candidates' totals. Candidate-name matching and the exclusion of write-in rows are limitations. Results reflect the version in the local CSV; official totals can be revised.

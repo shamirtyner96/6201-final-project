@@ -1,0 +1,95 @@
+{
+  "dataset": "MIT Election Data and Science Lab, U.S. President 1976\u20132024",
+  "data_years": [
+    1976,
+    1980,
+    1984,
+    1988,
+    1992,
+    1996,
+    2000,
+    2004,
+    2008,
+    2012,
+    2016,
+    2020,
+    2024
+  ],
+  "states": 50,
+  "state_year_margins": 650,
+  "model_observations": 550,
+  "initial_training_years": "1984\u20132016",
+  "initial_training_observations": 450,
+  "validation_year": 2020,
+  "validation_mae": {
+    "baseline": 3.960411119889075,
+    "simple": 3.502235524905582,
+    "multiple": 4.64367510751659
+  },
+  "selection_rule": "Lowest 2020 validation mean absolute error",
+  "selected_model": "simple",
+  "final_training_years": "1984\u20132020",
+  "final_training_observations": 500,
+  "test_year": 2024,
+  "test_mae": 5.273228435526208,
+  "test_baseline_mae": 4.418064386601747,
+  "competitive_threshold_points": 5,
+  "actual_competitive": 8,
+  "predicted_competitive": 9,
+  "competitive_true_positives": 6,
+  "competitive_precision": 0.6666666666666666,
+  "competitive_recall": 0.75,
+  "actual_competitive_states": [
+    "GEORGIA",
+    "MICHIGAN",
+    "MINNESOTA",
+    "NEVADA",
+    "NEW HAMPSHIRE",
+    "NORTH CAROLINA",
+    "PENNSYLVANIA",
+    "WISCONSIN"
+  ],
+  "predicted_competitive_states": [
+    "ARIZONA",
+    "FLORIDA",
+    "GEORGIA",
+    "MICHIGAN",
+    "NEVADA",
+    "NORTH CAROLINA",
+    "PENNSYLVANIA",
+    "TEXAS",
+    "WISCONSIN"
+  ],
+  "largest_errors": [
+    {
+      "state": "IDAHO",
+      "actual_margin": -37.52184118025308,
+      "predicted_margin": -26.71913069710836,
+      "absolute_error": 10.802710483144718
+    },
+    {
+      "state": "FLORIDA",
+      "actual_margin": -13.2221388669846,
+      "predicted_margin": -2.5142926244129575,
+      "absolute_error": 10.707846242571643
+    },
+    {
+      "state": "TENNESSEE",
+      "actual_margin": -30.121099654993337,
+      "predicted_margin": -19.80813622110689,
+      "absolute_error": 10.312963433886448
+    },
+    {
+      "state": "TEXAS",
+      "actual_margin": -13.878067801618464,
+      "predicted_margin": -4.45302723563237,
+      "absolute_error": 9.425040565986095
+    },
+    {
+      "state": "WEST VIRGINIA",
+      "actual_margin": -42.6877845600476,
+      "predicted_margin": -33.41169850848397,
+      "absolute_error": 9.276086051563624
+    }
+  ]
+}
