@@ -17,8 +17,7 @@ raw_data = raw_data[raw_data['state'] != 'DISTRICT OF COLUMBIA']
 filter_rows = raw_data['party_simplified'].isin(['REPUBLICAN', 'DEMOCRAT'])
 voter_data = raw_data[filter_rows]
 
-# Organize major-party votes by year, state, and party.
-# Also remember the highest-vote named candidate for each party.
+# Organize major-party votes by year, state, and party. Also identify the leading candidate for each party.
 groupedData = {}
 candidates = {}
 for index, row in voter_data.iterrows():
@@ -34,16 +33,14 @@ for index, row in voter_data.iterrows():
     if state not in groupedData[year]:
         groupedData[year][state] = {}
         candidates[year][state] = {}
-    # Filter through the data to identify the highest-vote named candidate.
+    # Filter through the data to identify the leading candidate.
     if pd.notna(candidate): 
         if party not in candidates[year][state] or votes > candidates[year][state][party]['votes']:
             candidates[year][state][party] = {'name': candidate, 'votes': votes}
         elif votes == candidates[year][state][party]['votes'] and candidate != candidates[year][state][party]['name']:
             raise ValueError(f'Ambiguous candidate for {year} {state} {party}')
 
-# Add votes for those candidates on all non-write-in party lines, including
-# additional ballot lines such as those used in New York. Unnamed and generic
-# write-in totals cannot reliably be assigned to a candidate.
+# Add votes for those candidates on all non-write-in party lines, including additional ballot lines such as those used in New York.
 for index, row in raw_data.iterrows():
     year = row['year']
     state = row['state']
@@ -81,7 +78,7 @@ for year in years:
         rep_share = rep_votes / total * 100
         state_margins[year][state] = dem_share - rep_share
 
-# Inspect a few vote totals and margins.
+# Print tests for data inspection.
 # print('All years and states:', groupedData)
 # print('Years:', groupedData.keys())
 # print('All years and states margin:', state_margins)
@@ -92,7 +89,7 @@ for year in years:
 # for year in sorted(groupedData.keys()):
 #       print(year, len(groupedData[year]))
 
-# Check that the dataset has the expected years, states, and usable margins.
+# Soley for error checking. Check that the dataset has the expected years, states, and usable margins.
 if len(years) != 13 or len(states) != 50:
     raise ValueError('Expected 13 election years and 50 states. Check the CSV.')
 state_codes = {}
@@ -111,8 +108,7 @@ for year in years:
                             'margin': margin})
 margin_data = pd.DataFrame(margin_rows)
 
-# Create one prediction observation per state and target election. The inputs
-# use the previous election margin and the swing between the two prior elections.
+# Create one prediction observation per state and target election. The inputs use the previous election margin and the swing between the two prior elections.
 observations = []
 for year in years:
     if year - 4 not in state_margins or year - 8 not in state_margins:
@@ -124,7 +120,7 @@ for year in years:
                              'previous_margin': previous_margin,
                              'previous_swing': previous_margin - older_margin,
                              'actual_margin': state_margins[year][state]})
-model_data = pd.DataFrame(observations)
+model_data = pd.DataFrame(observations) # Solely for error checking.
 if len(model_data) != 550 or model_data.duplicated(['year', 'state']).any() or model_data.isna().any().any():
     raise ValueError('Expected 550 complete and unique prediction observations.')
 
@@ -133,7 +129,7 @@ training = model_data[model_data['year'] <= 2016]
 validation = model_data[model_data['year'] == 2020].copy()
 test = model_data[model_data['year'] == 2024].copy()
 if len(training) != 450 or len(validation) != 50 or len(test) != 50:
-    raise ValueError('Unexpected train, validation, or test set size.')
+    raise ValueError('Unexpected test set size.')
 
 simple_model = LinearRegression()
 multiple_model = LinearRegression()
@@ -143,11 +139,11 @@ validation['baseline'] = validation['previous_margin']
 validation['simple'] = simple_model.predict(validation[['previous_margin']])
 validation['multiple'] = multiple_model.predict(validation[['previous_margin', 'previous_swing']])
 
-validation_mae = {}
+validation_mae = {} #Setting Mean Absolute Error. 
 for model_name in ['baseline', 'simple', 'multiple']:
     validation_mae[model_name] = float(mean_absolute_error(validation['actual_margin'], validation[model_name]))
 
-# Select by 2020 mean absolute error, before evaluating the 2024 test set.
+# Select by 2020 MAE, before evaluating the 2024 test set.
 selected_model = min(validation_mae, key=validation_mae.get)
 final_training = model_data[model_data['year'] <= 2020]
 test['baseline_margin'] = test['previous_margin']
@@ -204,6 +200,7 @@ test.to_csv(results_folder / 'predictions_2024.csv', index=False)
 with open(results_folder / 'metrics.json', 'w', encoding='utf-8') as file:
     json.dump(metrics, file, indent=2)
 
+#2024 actual Margin Map. 
 map_data = margin_data[margin_data['year'] == 2024]
 margin_map = px.choropleth(map_data, locations='state_po', locationmode='USA-states',
                            scope='usa', color='margin', hover_name='state',
@@ -212,7 +209,8 @@ margin_map = px.choropleth(map_data, locations='state_po', locationmode='USA-sta
                            title='2024 presidential election: two-party Democratic margin')
 margin_map.write_html(results_folder / '2024_margin_map.html', include_plotlyjs=True)
 
-selected_states = ['ARIZONA', 'GEORGIA', 'MICHIGAN', 'PENNSYLVANIA', 'WISCONSIN']
+#Line graph visualization. 
+selected_states = ['ARIZONA', 'GEORGIA', 'MICHIGAN', 'PENNSYLVANIA', 'WISCONSIN'] # These 5 states were chosen because they swung from '20 to '24. This is for visuaization only. 
 trends = margin_data[margin_data['state'].isin(selected_states)]
 trend_chart = px.line(trends, x='year', y='margin', color='state', markers=True,
                       labels={'year': 'Election year', 'margin': 'Democratic margin (points)', 'state': 'State'},
@@ -220,6 +218,7 @@ trend_chart = px.line(trends, x='year', y='margin', color='state', markers=True,
 trend_chart.add_hline(y=0, line_dash='dash')
 trend_chart.write_html(results_folder / 'historical_margins.html', include_plotlyjs=True)
 
+#Linear regression chart. 
 scatter = px.scatter(test, x='actual_margin', y='predicted_margin', hover_name='state',
                      labels={'actual_margin': 'Actual Democratic margin (points)',
                              'predicted_margin': 'Predicted Democratic margin (points)'},
@@ -231,6 +230,7 @@ scatter.update_xaxes(range=[-limit, limit])
 scatter.update_yaxes(range=[-limit, limit], scaleanchor='x', scaleratio=1)
 scatter.write_html(results_folder / 'predicted_vs_actual.html', include_plotlyjs=True)
 
+#Successful output. 
 print('Election years:', [int(year) for year in years])
 print('States:', len(states), '| State-year margins:', len(margin_data))
 print('2020 Pennsylvania:', groupedData[2020]['PENNSYLVANIA'])
