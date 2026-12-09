@@ -29,6 +29,43 @@
   function integer(value) { return Number(value).toLocaleString('en-US'); }
   function text(id, value) { document.getElementById(id).textContent = value; }
 
+  function drawMarginMap() {
+    const rows = data.margins.filter(row => row.year === 2024)
+      .sort((a, b) => a.state.localeCompare(b.state));
+    const tbody = document.getElementById('map-rows');
+    tbody.replaceChildren();
+    for (const row of rows) {
+      const tr = document.createElement('tr');
+      const values = [titleCase(row.state), signed(row.margin), row.margin > 0 ? 'Democratic' : row.margin < 0 ? 'Republican' : 'Tie'];
+      for (const value of values) {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+    const mapError = document.getElementById('map-error');
+    const mapConfig = { ...plotConfig, topojsonURL: './' };
+    // Plotly's Natural Earth USA topology is bundled locally as usa_110m.json.
+    Promise.resolve().then(() => Plotly.react('actual-margin-map', [{
+      type: 'choropleth', locationmode: 'USA-states', locations: rows.map(row => row.state_po),
+      z: rows.map(row => row.margin), customdata: rows.map(row => titleCase(row.state)),
+      zmin: -50, zmax: 50, zmid: 0,
+      colorscale: [[0, '#bb4d50'], [0.5, '#f7f7f5'], [1, '#3264a9']],
+      marker: { line: { color: '#ffffff', width: 1 } }, showscale: false,
+      hovertemplate: '%{customdata}<br>Actual Democratic margin: %{z:+.2f} points<extra></extra>'
+    }], {
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      font: { family: fontFamily, color: colors.ink, size: 13 },
+      margin: { l: 8, r: 8, t: 8, b: 8 },
+      geo: { scope: 'usa', projection: { type: 'albers usa' }, bgcolor: 'rgba(0,0,0,0)', showlakes: false, showland: true, landcolor: '#e6edf4' },
+      hoverlabel: { bgcolor: '#fff', font: { color: colors.ink } }
+    }, mapConfig)).then(() => { mapError.hidden = true; }).catch(error => {
+      console.error('Unable to draw the 2024 margin map:', error);
+      mapError.hidden = false;
+    });
+  }
+
   function drawOverview() {
     const closest = data.margins.filter(row => row.year === 2024 && Math.abs(row.margin) <= 5)
       .sort((a, b) => Math.abs(a.margin) - Math.abs(b.margin));
@@ -284,6 +321,7 @@
       });
       text('story-simple', Number(data.metrics.test_mae).toFixed(2));
       text('story-baseline', Number(data.metrics.test_baseline_mae).toFixed(2));
+      drawMarginMap();
       drawOverview();
       drawAccuracyRanking('baseline');
       drawAccuracyRanking('regression');

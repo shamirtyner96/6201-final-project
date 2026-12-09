@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="Swing or Shift home"><span class="brand-mark" aria-hidden="true">S<span>/</span>S</span><span>Swing or Shift<span class="brand-question">?</span><small>Election analysis</small></span></a>
-    <nav class="site-nav" aria-label="Main navigation"><a href="#models">Model results</a><a href="#top-accuracy">Top 10</a><a href="#explore">Explore a state</a><a href="#method">Method</a></nav>
+    <nav class="site-nav" aria-label="Main navigation"><a href="#models">Model results</a><a href="#top-accuracy">Top 10</a><a href="#explore">Explore a state</a><a href="#margin-map">2024 map</a><a href="#method">Method</a></nav>
     <span class="header-detail">CSCI 6201 <span>•</span> FINAL PROJECT</span>
   </header>
 
@@ -88,6 +88,19 @@
 
     </section>
 
+
+    <section id="margin-map" class="page-width section-space margin-map-section" aria-labelledby="margin-map-title">
+      <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> ACTUAL RESULTS · 50 STATES</p><h2 id="margin-map-title">The 2024 result <em>across the map</em></h2></div><p>Explore the actual two-party Democratic margin in each state. This map shows election results, not model predictions.</p></div>
+      <div class="margin-map-card">
+        <div class="margin-map-header"><div><p class="micro-label">2024 PRESIDENTIAL ELECTION</p><h3>Actual two-party margin</h3></div><p>Hover or tap a state to see its result.</p></div>
+        <div id="actual-margin-map" class="margin-map" role="img" aria-label="Map of actual 2024 two-party Democratic margins for the 50 states. Red indicates a Republican lead and blue indicates a Democratic lead; actual margins are also available in the table below."></div>
+        <p id="map-error" class="map-error" role="status" hidden>The map could not load. The state-by-state results remain available in the table below.</p>
+        <div class="map-legend" aria-label="Map colors: red means Republican lead, white means a tie, and blue means Democratic lead"><div class="map-gradient" aria-hidden="true"></div><div class="map-legend-labels"><span>Republican lead<br>−50 points</span><span>Even<br>0</span><span>Democratic lead<br>+50 points</span></div></div>
+        <p class="chart-footnote">Margin is Democratic votes minus Republican votes, divided by their combined votes. Darker colors show larger leads. D.C. is excluded from the 50-state analysis.</p>
+        <details class="map-data"><summary>View actual 2024 margins for all 50 states</summary><div class="table-wrap"><table class="history-table"><caption>Actual 2024 two-party Democratic margins by state</caption><thead><tr><th scope="col">STATE</th><th scope="col">MARGIN (POINTS)</th><th scope="col">LEADING PARTY</th></tr></thead><tbody id="map-rows"></tbody></table></div></details>
+        <div class="figure-caption"><span>Actual two-party margin, in percentage points</span><span>Election data: MIT Election Lab · Geography: Natural Earth via Plotly</span></div>
+      </div>
+    </section>
 
     <section class="page-width supporting-results" aria-label="Actual 2024 election results">
       <div class="hero-figure">
