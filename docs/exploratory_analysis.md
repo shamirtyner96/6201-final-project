@@ -80,4 +80,4 @@ summary['competitive_states'] = summary['year'].map(close_counts)
 summary.round(4).to_csv('results/eda_summary.csv', index=False)
 ```
 
-The two static figures were created from `results/state_margins.csv` with Matplotlib 3.11.2. Matplotlib is an **additional, optional dependency** for recreating these PNGs and is not included in the current `requirements.txt`; the existing analysis uses Plotly for its own interactive figures. The existing `analysis.py` produces the processed margins and model outputs. It does not automatically regenerate the two static EDA figures, and a reusable figure-generation script has not been added.
+The two static figures were created from `results/state_margins.csv` with Matplotlib 3.11.2. Matplotlib is an **additional, optional dependency** for recreating these PNGs and is not included in `docs/requirements.txt`; the existing analysis uses Plotly for its own interactive figures. The existing `analysis.py` produces the processed margins and model outputs. It does not automatically regenerate the two static EDA figures, and a reusable figure-generation script has not been added.

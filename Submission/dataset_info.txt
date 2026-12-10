@@ -3,7 +3,7 @@ Dataset information
 Name: U.S. President Statewide Returns, 1976–2024
 Source: MIT Election Data and Science Lab, Harvard Dataverse
 Access: https://doi.org/10.7910/DVN/42MVDX
-Local file: Lab2/1976-2024-president.csv
+Local file (from project root): Lab2/1976-2024-president.csv
 
 Description: State-level presidential election results by candidate and ballot line. The project analyzes the 50 states and excludes Washington, D.C. The source CSV is not modified.
 

@@ -25,7 +25,7 @@ The file is a historical data snapshot. Published returns can be revised: for ex
 From the project folder, install the dependencies and run the script:
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install -r docs/requirements.txt
 python analysis.py
 ```
 
